@@ -3,6 +3,15 @@ import argparse
 
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
+
+
+def generate_content(client, messages):
+    model = "gemini-2.5-flash"
+
+    return client.models.generate_content(model=model, 
+                                          contents=messages)
+
 
 def main():
     load_dotenv()
@@ -13,10 +22,12 @@ def main():
     parser = argparse.ArgumentParser(description="Chatbot")
     parser.add_argument("user_prompt", type=str, help="User prompt")
     args = parser.parse_args()
-    
+
     client = genai.Client(api_key=api_key)
-    generated_content = client.models.generate_content(model="gemini-2.5-flash", 
-                                                       contents=args.user_prompt)
+    messages = [types.Content(role="user", 
+                              parts=[types.Part(text=args.user_prompt)])]
+    
+    generated_content = generate_content(client, messages)
     
     if generated_content.usage_metadata is None:
         raise RuntimeError("Error: returned content metadata is empty")
