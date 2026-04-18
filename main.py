@@ -1,4 +1,5 @@
 import os
+import argparse
 
 from dotenv import load_dotenv
 from google import genai
@@ -9,9 +10,13 @@ def main():
     if api_key is None:
         raise RuntimeError("Error: the api key was not loaded")
     
+    parser = argparse.ArgumentParser(description="Chatbot")
+    parser.add_argument("user_prompt", type=str, help="User prompt")
+    args = parser.parse_args()
+    
     client = genai.Client(api_key=api_key)
     generated_content = client.models.generate_content(model="gemini-2.5-flash", 
-                                                       contents="Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum.")
+                                                       contents=args.user_prompt)
     
     if generated_content.usage_metadata is None:
         raise RuntimeError("Error: returned content metadata is empty")
