@@ -12,6 +12,11 @@ def generate_content(client, messages):
     return client.models.generate_content(model=model, 
                                           contents=messages)
 
+def print_verbose_output(args, generated_content):
+        print(f"User prompt: {args.user_prompt}")
+        print(f"Prompt tokens: {generated_content.usage_metadata.prompt_token_count}")
+        print(f"Response tokens: {generated_content.usage_metadata.candidates_token_count}")
+    
 
 def main():
     load_dotenv()
@@ -19,8 +24,9 @@ def main():
     if api_key is None:
         raise RuntimeError("Error: the api key was not loaded")
     
-    parser = argparse.ArgumentParser(description="Chatbot")
+    parser = argparse.ArgumentParser(description="Gemini AI Chatbot")
     parser.add_argument("user_prompt", type=str, help="User prompt")
+    parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
     args = parser.parse_args()
 
     client = genai.Client(api_key=api_key)
@@ -32,9 +38,9 @@ def main():
     if generated_content.usage_metadata is None:
         raise RuntimeError("Error: returned content metadata is empty")
     
-    print(f"Prompt tokens: {generated_content.usage_metadata.prompt_token_count}\n" +
-          f"Response tokens: {generated_content.usage_metadata.candidates_token_count}")
-    
+    if args.verbose:
+        print_verbose_output(args, generated_content)
+
     print(generated_content.text)
 
 if __name__ == "__main__":
