@@ -4,13 +4,15 @@ import argparse
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from prompts import system_prompt
 
 
 def generate_content(client, messages):
     model = "gemini-2.5-flash"
 
     return client.models.generate_content(model=model, 
-                                          contents=messages)
+                                          contents=messages,
+                                          config=types.GenerateContentConfig(system_instruction=system_prompt, temperature=0))
 
 def print_verbose_output(args, generated_content):
         print(f"User prompt: {args.user_prompt}")
