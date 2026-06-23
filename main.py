@@ -4,7 +4,9 @@ import argparse
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+
 from prompts import system_prompt
+from call_function import available_functions
 
 
 def generate_content(client, messages):
@@ -12,7 +14,8 @@ def generate_content(client, messages):
 
     return client.models.generate_content(model=model, 
                                           contents=messages,
-                                          config=types.GenerateContentConfig(system_instruction=system_prompt, temperature=0))
+                                          config=types.GenerateContentConfig(tools=[available_functions], 
+                                                                             system_instruction=system_prompt))
 
 def print_verbose_output(args, generated_content):
         print(f"User prompt: {args.user_prompt}")
@@ -43,7 +46,11 @@ def main():
     if args.verbose:
         print_verbose_output(args, generated_content)
 
-    print(generated_content.text)
+    if generated_content.function_calls is not None:
+         for call in generated_content.function_calls:
+              print(f"Calling function: {call.name}({call.args})")
+    else:
+        print(generated_content.text)
 
 if __name__ == "__main__":
     main()
