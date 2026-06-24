@@ -43,14 +43,14 @@ def main():
     if generated_content.usage_metadata is None:
         raise RuntimeError("Error: returned content metadata is empty")
     
-    if args.verbose:
-        print_verbose_output(args, generated_content)
-
     if generated_content.function_calls is not None:
          for call in generated_content.function_calls:
               print(f"Calling function: {call.name}({call.args})")
     else:
         print(generated_content.text)
+    
+    if args.verbose:
+        print_verbose_output(args, generated_content)
 
 if __name__ == "__main__":
     main()
