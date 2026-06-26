@@ -6,7 +6,7 @@ from google import genai
 from google.genai import types
 
 from prompts import system_prompt
-from call_function import available_functions
+from call_function import available_functions, call_function
 
 
 def generate_content(client, messages):
@@ -44,13 +44,26 @@ def main():
         raise RuntimeError("Error: returned content metadata is empty")
     
     if generated_content.function_calls is not None:
+         function_results = []
          for call in generated_content.function_calls:
-              print(f"Calling function: {call.name}({call.args})")
+            if args.verbose:
+                function_call_response = call_function(call, True)
+            else:    
+                function_call_response = call_function(call, False)
+
+            if not function_call_response.parts:
+                raise Exception("Error: function parts list is empty")
+            if function_call_response.parts[0].function_response is None:
+                raise Exception("Error: function response object is empty")
+            if function_call_response.parts[0].function_response.response is None:
+                raise Exception("Error: function response is empty")
+            
+            function_results.append(function_call_response.parts[0])
+            if args.verbose:
+                print(f"-> {function_call_response.parts[0].function_response.response}")
+
     else:
         print(generated_content.text)
-    
-    if args.verbose:
-        print_verbose_output(args, generated_content)
 
 if __name__ == "__main__":
     main()
