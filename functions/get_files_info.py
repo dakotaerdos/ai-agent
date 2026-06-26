@@ -33,7 +33,7 @@ def get_files_info(working_directory, directory="."):
             name = item
             size = os.path.getsize(os.path.join(target_dir, name))
             is_dir = True if os.path.isdir(os.path.join(target_dir, name)) else False
-            path_content_metadata += f"- {name}: file_size={size} bytes, is_dir={is_dir}"
+            path_content_metadata += f"- {name}: file_size={size} bytes, is_dir={is_dir}\n"
         
         return path_content_metadata
     
