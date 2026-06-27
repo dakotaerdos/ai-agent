@@ -1,13 +1,12 @@
 import os
-import argparse
 
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from args import args
 from prompts import system_prompt
 from call_function import available_functions, call_function
-
 
 def generate_content(client, messages):
     model = "gemini-2.5-flash"
@@ -29,16 +28,9 @@ def main():
     if api_key is None:
         raise RuntimeError("Error: the api key was not loaded")
     
-    parser = argparse.ArgumentParser(description="Gemini AI Chatbot")
-    parser.add_argument("user_prompt", type=str, help="User prompt")
-    parser.add_argument("-l", "--limit", type=int, default=20, help="Max number of loop cycles to limit the agent to. The default is 20 cycles.")
-    parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose output")
-    args = parser.parse_args()
-
     client = genai.Client(api_key=api_key)
     messages = [types.Content(role="user", 
                               parts=[types.Part(text=args.user_prompt)])]
-    
 
     provided_final_response = False
     for _ in range(args.limit):
