@@ -21,8 +21,25 @@ def print_verbose_output(args, generated_content):
         print(f"Prompt tokens: {generated_content.usage_metadata.prompt_token_count}")
         print(f"Response tokens: {generated_content.usage_metadata.candidates_token_count}")
     
+env_content = """# -- AI Model --
+GEMINI_API_KEY= #Replace with own Gemini API Key"""
 
 def main():
+    abs_program_path = os.path.abspath(__file__)
+    abs_project_dir = os.path.dirname(abs_program_path)
+    abs_env_file_path = os.path.normpath(os.path.join(abs_project_dir, ".env"))
+
+    if not os.path.exists(abs_env_file_path):
+        with open(abs_env_file_path, "w") as env_file:
+            if env_file.writable:
+                chars_written = env_file.write(env_content)
+            if chars_written > 0:
+                print(f"Generated '.env' file at {abs_env_file_path}.\nPlease update file before continuing.")
+                exit(0)
+            else:
+                print("ERROR: '.env' file was not created correctly.")
+                exit(2)
+
     load_dotenv()
     api_key = os.environ.get("GEMINI_API_KEY")
     if api_key is None:
